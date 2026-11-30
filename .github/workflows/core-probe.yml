@@ -1,0 +1,13 @@
+name: Core routing probe
+on: workflow_call
+permissions: {}
+jobs:
+  product:
+    name: Product probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    concurrency:
+      group: public-routing-slot-${{ github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - run: sleep 75
