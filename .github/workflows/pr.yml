@@ -175,6 +175,24 @@ jobs:
 
           '
         if-no-files-found: error
+  occupy:
+    name: Reserve the fixture slot
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    permissions: {}
+    concurrency:
+      group: public-routing-slot-${{ github.run_id }}
+      cancel-in-progress: false
+    timeout-minutes: 6
+    steps:
+      - run: sleep 240
+
+  core:
+    needs: plan
+    if: needs.plan.outputs.scope == 'full'
+    permissions: {}
+    uses: ./.github/workflows/core-probe.yml
+
   required:
     name: "${{ needs.exception.result == 'success' && needs.exception.outputs.metadata == 'true'\n    && 'PR metadata edit'\
       \ || 'Required checks' }}"
@@ -182,6 +200,7 @@ jobs:
     needs:
     - exception
     - plan
+    - core
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
